@@ -1,0 +1,8 @@
+node_modules/
+dist/
+pipeline/raw/
+pipeline/work/
+pipeline/.venv/
+__pycache__/
+.DS_Store
+posters/
