@@ -58,6 +58,8 @@ m.chunks.forEach((size, i) => {
 await vite.close();
 
 const page = readFileSync('dist/index.html', 'utf8');
+// The analytics tag of the main page, for the list of genera, which has its own HTML.
+const beacon = (page.match(/<!-- Cloudflare Web Analytics -->[\s\S]*?<!-- End Cloudflare Web Analytics -->/) ?? [''])[0];
 const head = (title, about, path) => shareHead(page, { site: site.siteUrl, path, title, about }).replace('<head>', '<head>\n    <base href="../../" />');
 
 chosen.forEach((g, k) => {
@@ -84,7 +86,7 @@ mkdirSync('dist/taxon', { recursive: true });
 writeFileSync('dist/taxon/index.html', `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Fossil genera</title><link rel="icon" href="../icon.svg" type="image/svg+xml" />${root ? `<link rel="canonical" href="${root}/taxon/" />` : ''}
 <style>body{margin:0 auto;max-width:1100px;padding:32px 24px;background:#07090c;color:#eceef0;font:17px/1.6 'Alegreya Sans',Candara,sans-serif}h1{font-weight:500;font-size:28px}a{color:inherit;text-decoration:none;font-style:italic}a:hover{text-decoration:underline}ul{list-style:none;padding:0;columns:200px}span{color:#9aa1a8}</style></head>
-<body><h1><a href="../" style="font-style:normal">Old Ground</a></h1><ul>${list.map((g) => `<li><a href="${g.name.toLowerCase()}/">${esc(g.name)}</a> <span>${num(g.finds)}</span></li>`).join('')}</ul></body></html>\n`);
+<body><h1><a href="../" style="font-style:normal">Old Ground</a></h1><ul>${list.map((g) => `<li><a href="${g.name.toLowerCase()}/">${esc(g.name)}</a> <span>${num(g.finds)}</span></li>`).join('')}</ul>${beacon}</body></html>\n`);
 writeFileSync('dist/index.html', shareHead(page, { site: site.siteUrl }));
 if (root) writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'taxon/', ...chosen.map((g) => `taxon/${g.name.toLowerCase()}/`)].map((p) => `<url><loc>${root}/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`${chosen.length} genus pages, ${chosen.filter(famous).length} of them dinosaurs, mammoths and other clades that people look up; fewest finds ${chosen.at(-1).finds}`);
